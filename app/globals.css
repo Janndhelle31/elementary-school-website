@@ -1,26 +1,91 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warmer, friendlier color palette */
+  --primary: #3B82F6;    /* Bright Friendly Blue */
+  --secondary: #F59E0B;  /* Sun Yellow */
+  --accent: #EC4899;     /* Playful Pink/Rose */
+  --success: #10B981;    /* Leaf Green */
+  --background: #FDFCF8; /* Soft Paper White */
+  --dark: #1E293B;       /* Deep Slate (better than pure black for kids) */
+  --gray: #64748B;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-space-grotesk), ui-sans-serif;
+  
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-dark: var(--dark);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Rounder, "bubbly" corners for elementary feel */
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  
+  /* Softer shadows that look like floating paper */
+  --shadow-kinder: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+  --shadow-press: 0 4px 0px 0px rgba(0, 0, 0, 0.1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--dark);
+  background-color: var(--background);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+  font-weight: 800; /* Extra bold for clarity */
+  letter-spacing: -0.02em;
+}
+
+/* Animations: Bouncier for kids */
+@keyframes bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-fun {
+  animation: bounce-subtle 4s ease-in-out infinite;
+}
+
+/* Custom Elementary Classes */
+
+/* 1. The "Tactile" Button - looks like a physical object */
+.btn-primary {
+  @apply relative bg-primary text-white font-bold py-4 px-8 rounded-2xl 
+         transition-all duration-200 shadow-[0_6px_0_0_#2563EB] 
+         active:shadow-none active:translate-y-[6px] hover:-translate-y-[1px];
+}
+
+.btn-secondary {
+  @apply bg-white text-primary border-3 border-primary font-bold py-4 px-8 rounded-2xl 
+         transition-all duration-200 hover:bg-blue-50 active:scale-95;
+}
+
+/* 2. The "Card" style for modules and assignments */
+.school-card {
+  @apply bg-white p-6 rounded-[2rem] border-2 border-slate-100 shadow-kinder 
+         hover:border-primary/20 transition-colors;
+}
+
+/* 3. Fun gradient for headings */
+.heading-playful {
+  @apply bg-gradient-to-r from-blue-600 via-purple-500 to-rose-500 bg-clip-text text-transparent;
+}
+
+/* 4. Soft Scrollbar */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-blue-200 rounded-full border-4 border-solid border-[#F1F5F9] hover:bg-blue-400;
 }
