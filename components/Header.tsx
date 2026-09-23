@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, memo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { 
+import {
   FaUserCircle, FaBars, FaTimes, FaPhoneAlt, FaEnvelope,
   FaGraduationCap, FaBookOpen, FaUsers, FaSchool, FaCalendarAlt,
   FaHome, FaInfoCircle, FaQuestionCircle, FaNewspaper
@@ -14,9 +14,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 // --- Types & Constants ---
 const MAIN_NAV = [
   { name: 'Home', href: '/', icon: <FaHome /> },
-  { 
-    name: 'Academics', 
-    href: '/academics', 
+  {
+    name: 'Academics',
+    href: '/academics',
     icon: <FaGraduationCap />,
     submenu: [
       { name: 'Curriculum Overview', href: '/academics' },
@@ -27,9 +27,9 @@ const MAIN_NAV = [
   },
   { name: 'Faculty', href: '/faculty', icon: <FaUsers /> },
   { name: 'Admissions', href: '/admissions', icon: <FaSchool /> },
-  { 
-    name: 'Resources', 
-    href: '/resources', 
+  {
+    name: 'Resources',
+    href: '/resources',
     icon: <FaBookOpen />,
     submenu: [
       { name: 'Student Handbook', href: '/resources/handbook' },
@@ -52,7 +52,7 @@ export default function Header() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
   // 1. Optimized Scroll Listener
   useEffect(() => {
@@ -100,16 +100,16 @@ export default function Header() {
       {/* Main Header */}
       <header className={`sticky top-0 z-50 w-full transition-all duration-300 ${isScrolled ? 'bg-white/80 backdrop-blur-md shadow-sm py-2' : 'bg-white py-4'}`}>
         <nav className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
-          
+
           {/* Logo */}
           <Logo />
 
           {/* Desktop Nav */}
           <div className="hidden lg:flex items-center bg-slate-50/50 p-1 rounded-2xl border border-slate-100">
             {MAIN_NAV.map((link) => (
-              <NavItem 
-                key={link.name} 
-                link={link} 
+              <NavItem
+                key={link.name}
+                link={link}
                 isActive={pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href))}
                 isOpen={activeDropdown === link.name}
                 onMouseEnter={() => setActiveDropdown(link.name)}
@@ -120,15 +120,15 @@ export default function Header() {
 
           {/* Desktop Actions */}
           <div className="flex items-center gap-3">
-            <Link 
-              href="/dashboard" 
+            <Link
+              href="/dashboard"
               className="hidden sm:flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all active:scale-95"
             >
               <FaUserCircle className="text-lg" />
               <span>Portal</span>
             </Link>
 
-            <button 
+            <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="Toggle Menu"
               className="lg:hidden w-11 h-11 flex items-center justify-center bg-slate-100 rounded-xl text-slate-600"
@@ -168,9 +168,22 @@ const Logo = () => (
   </Link>
 );
 
-const NavItem = ({ link, isActive, isOpen, onMouseEnter, onMouseLeave }) => (
+interface NavItemProps {
+  link: {
+    name: string;
+    href: string;
+    icon: React.ReactNode;
+    submenu?: { name: string; href: string }[];
+  };
+  isActive: boolean;
+  isOpen: boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+}
+
+const NavItem = ({ link, isActive, isOpen, onMouseEnter, onMouseLeave }: NavItemProps) => (
   <div className="relative" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
-    <Link 
+    <Link
       href={link.href}
       className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
         isActive ? 'text-blue-600' : 'text-slate-600 hover:text-blue-600'
@@ -182,15 +195,15 @@ const NavItem = ({ link, isActive, isOpen, onMouseEnter, onMouseLeave }) => (
 
     <AnimatePresence>
       {link.submenu && isOpen && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 10, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 10, scale: 0.95 }}
           className="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 overflow-hidden"
         >
           {link.submenu.map((sub) => (
-            <Link 
-              key={sub.name} 
+            <Link
+              key={sub.name}
               href={sub.href}
               className="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-600 transition-colors"
             >
@@ -203,10 +216,16 @@ const NavItem = ({ link, isActive, isOpen, onMouseEnter, onMouseLeave }) => (
   </div>
 );
 
-const MobileMenu = ({ isOpen, onClose, pathname }) => (
+interface MobileMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+  pathname: string;
+}
+
+const MobileMenu = ({ isOpen, onClose, pathname }: MobileMenuProps) => (
   <AnimatePresence>
     {isOpen && (
-      <motion.div 
+      <motion.div
         initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
         className="fixed inset-0 z-[60] bg-white lg:hidden flex flex-col"
@@ -218,8 +237,8 @@ const MobileMenu = ({ isOpen, onClose, pathname }) => (
         <div className="flex-1 overflow-y-auto p-6">
           {MAIN_NAV.map((link) => (
             <div key={link.name} className="mb-4">
-              <Link 
-                href={link.href} 
+              <Link
+                href={link.href}
                 onClick={onClose}
                 className={`flex items-center gap-3 text-xl font-bold p-3 rounded-xl ${pathname === link.href ? 'bg-blue-50 text-blue-600' : 'text-slate-700'}`}
               >

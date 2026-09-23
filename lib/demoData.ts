@@ -80,6 +80,12 @@ export interface CalendarEvent {
   content: string;
 }
 
+export interface SessionData {
+  email: string;
+  createdAt: string;
+  lastActiveAt: string;
+}
+
 // --- DATA ENGINE ---
 
 class DemoData {
@@ -89,6 +95,7 @@ class DemoData {
   private announcements: Map<string, Announcement> = new Map();
   private classes: Map<string, Class> = new Map();
   private sessionTemporaryData: Map<string, Map<string, any>> = new Map();
+  private sessions: Map<string, SessionData> = new Map();
 
   private catMapping: Record<string, { id: string; type: 'blue' | 'rose' | 'emerald' | 'orange' }> = {
     'Academic': { id: '1', type: 'blue' },
@@ -140,7 +147,6 @@ class DemoData {
     // 3. Generate Announcements (Deterministic dates for Feb 2026)
     const announcementsArr: Announcement[] = Array.from({ length: 12 }, (_, i) => {
       const category = faker.helpers.arrayElement(['General', 'Academic', 'Events', 'Sports', 'Parent']);
-      // Specifically ensure a few dates fall in February 2026 for your calendar view
       const day = (i % 28) + 1;
       const dateStr = `2026-02-${day < 10 ? '0' + day : day}`;
 
@@ -155,7 +161,7 @@ class DemoData {
       };
     });
 
-    // 4. Generate Classes & Grades
+    // 4. Generate Classes
     const classesArr: Class[] = teachersArr.map((teacher, i) => ({
       id: `CLS${200 + i}`,
       name: `${teacher.subject} - ${teacher.gradeLevel}`,
@@ -175,11 +181,71 @@ class DemoData {
     classesArr.forEach(c => this.classes.set(c.id, c));
   }
 
+  // --- SESSION MANAGEMENT ---
+
+  public createSession(email: string): SessionData {
+    const now = new Date().toISOString();
+    const session: SessionData = {
+      email,
+      createdAt: now,
+      lastActiveAt: now,
+    };
+    this.sessions.set(email, session);
+    // Initialize per-session temp data bucket
+    if (!this.sessionTemporaryData.has(email)) {
+      this.sessionTemporaryData.set(email, new Map());
+    }
+    return session;
+  }
+
+  public getSession(email: string): SessionData | undefined {
+    return this.sessions.get(email);
+  }
+
+  public hasSession(email: string): boolean {
+    return this.sessions.has(email);
+  }
+
+  public touchSession(email: string): void {
+    const session = this.sessions.get(email);
+    if (session) {
+      session.lastActiveAt = new Date().toISOString();
+      this.sessions.set(email, session);
+    }
+  }
+
+  public clearSession(email: string): void {
+    this.sessions.delete(email);
+    this.sessionTemporaryData.delete(email);
+  }
+
+  public clearAllSessions(): void {
+    this.sessions.clear();
+    this.sessionTemporaryData.clear();
+  }
+
+  public getAllSessions(): SessionData[] {
+    return Array.from(this.sessions.values());
+  }
+
+  // --- SESSION TEMP DATA ---
+
+  public setSessionData(email: string, key: string, value: any): void {
+    if (!this.sessionTemporaryData.has(email)) {
+      this.sessionTemporaryData.set(email, new Map());
+    }
+    this.sessionTemporaryData.get(email)!.set(key, value);
+  }
+
+  public getSessionData(email: string, key: string): any {
+    return this.sessionTemporaryData.get(email)?.get(key);
+  }
+
   // --- CALENDAR PUBLIC METHODS ---
 
   public getAllCalendarEvents(): CalendarEvent[] {
     const announcementEvents: CalendarEvent[] = Array.from(this.announcements.values()).map(ann => {
-      const meta = this.catMapping[ann.category] || { id: '3', type: 'emerald' };
+      const meta = this.catMapping[ann.category] || { id: '3', type: 'emerald' as const };
       return {
         id: ann.id,
         title: ann.title,
@@ -196,7 +262,7 @@ class DemoData {
       { id: 'H2', title: 'Staff Development Day', date: '2026-02-20', category: 'Holiday', catId: '2', type: 'rose', content: 'No classes' },
     ];
 
-    return [...announcementEvents, ...holidays].sort((a, b) => 
+    return [...announcementEvents, ...holidays].sort((a, b) =>
       new Date(a.date).getTime() - new Date(b.date).getTime()
     );
   }

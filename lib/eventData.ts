@@ -1,4 +1,5 @@
 // lib/eventData.ts
+
 export interface SchoolEvent {
   slug: string;
   date: string; // YYYY-MM-DD
@@ -10,7 +11,7 @@ export interface SchoolEvent {
   description: string;
 }
 
-export const eventRegistry: SchoolEvent[] = [
+const events: SchoolEvent[] = [
   {
     slug: 'mid-term-showcase',
     date: "2026-02-14",
@@ -41,7 +42,6 @@ export const eventRegistry: SchoolEvent[] = [
     type: "rose",
     description: "The official start of the spring holiday. Campus will be closed to students."
   },
-  
   {
     slug: 'spring-arts',
     date: "2026-03-05",
@@ -52,4 +52,8 @@ export const eventRegistry: SchoolEvent[] = [
     type: "emerald",
     description: "Join us for an evening of musical performances, live pottery demonstrations, and our student gallery opening."
   }
-].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+];
+
+export const eventRegistry: SchoolEvent[] = events.sort(
+  (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+);

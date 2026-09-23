@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  FaShieldAlt, FaChartBar, FaMicrochip, FaServer, FaUsers, 
+import {
+  FaShieldAlt, FaChartBar, FaMicrochip, FaServer, FaUsers,
   FaDatabase, FaLock, FaBell, FaCog, FaSearch, FaExclamationTriangle,
   FaEye, FaDownload, FaSync, FaTerminal, FaNetworkWired, FaMemory,
-  FaShield, FaFileInvoice, FaCalendarCheck, FaUserCheck, FaChartLine,
-  FaBell as FaBellIcon, FaArrowTrendUp
-} from 'react-icons/fa6';
+  FaFileInvoice, FaCalendarCheck, FaUserCheck, FaChartLine,
+  FaBell as FaBellIcon, FaArrowUp
+} from 'react-icons/fa';
 import { HiOutlineChip, HiOutlineKey } from 'react-icons/hi';
 
 export default function AdminDashboard() {
@@ -16,6 +16,7 @@ export default function AdminDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notifications, setNotifications] = useState(5);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [sessionTime, setSessionTime] = useState('');
 
   // Mock system metrics
   const [systemMetrics, setSystemMetrics] = useState({
@@ -31,7 +32,6 @@ export default function AdminDashboard() {
 
   const refreshMetrics = () => {
     setIsRefreshing(true);
-    // Simulate API call
     setTimeout(() => {
       setSystemMetrics({
         activeUsers: Math.floor(1200 + Math.random() * 100),
@@ -48,8 +48,16 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    const interval = setInterval(refreshMetrics, 30000); // Auto-refresh every 30 seconds
+    const interval = setInterval(refreshMetrics, 30000);
     return () => clearInterval(interval);
+  }, []);
+
+  // Set session time on the client only (avoids SSR hydration mismatch)
+  useEffect(() => {
+    const updateTime = () => setSessionTime(new Date().toLocaleTimeString());
+    updateTime();
+    const timer = setInterval(updateTime, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const tabs = [
@@ -83,80 +91,80 @@ export default function AdminDashboard() {
   ];
 
   const statsCards = [
-    { 
-      label: 'Active Users', 
-      value: systemMetrics.activeUsers.toLocaleString(), 
-      icon: <FaUsers />, 
+    {
+      label: 'Active Users',
+      value: systemMetrics.activeUsers.toLocaleString(),
+      icon: <FaUsers />,
       color: 'text-blue-400',
       bg: 'bg-blue-500/10',
       border: 'border-blue-500/20',
       trend: '+12%',
       change: 'positive'
     },
-    { 
-      label: 'CPU Load', 
-      value: `${systemMetrics.cpuLoad}%`, 
-      icon: <HiOutlineChip />, 
+    {
+      label: 'CPU Load',
+      value: `${systemMetrics.cpuLoad}%`,
+      icon: <HiOutlineChip />,
       color: 'text-emerald-400',
       bg: 'bg-emerald-500/10',
       border: 'border-emerald-500/20',
       trend: '-3%',
       change: 'positive'
     },
-    { 
-      label: 'Memory Usage', 
-      value: `${systemMetrics.memoryUsage}%`, 
-      icon: <FaMemory />, 
+    {
+      label: 'Memory Usage',
+      value: `${systemMetrics.memoryUsage}%`,
+      icon: <FaMemory />,
       color: 'text-amber-400',
       bg: 'bg-amber-500/10',
       border: 'border-amber-500/20',
       trend: '+5%',
       change: 'warning'
     },
-    { 
-      label: 'Storage', 
-      value: `${systemMetrics.storageUsage}%`, 
-      icon: <FaDatabase />, 
+    {
+      label: 'Storage',
+      value: `${systemMetrics.storageUsage}%`,
+      icon: <FaDatabase />,
       color: 'text-violet-400',
       bg: 'bg-violet-500/10',
       border: 'border-violet-500/20',
       trend: '+8%',
       change: 'warning'
     },
-    { 
-      label: 'Latency', 
-      value: `${systemMetrics.networkLatency}ms`, 
-      icon: <FaNetworkWired />, 
+    {
+      label: 'Latency',
+      value: `${systemMetrics.networkLatency}ms`,
+      icon: <FaNetworkWired />,
       color: 'text-rose-400',
       bg: 'bg-rose-500/10',
       border: 'border-rose-500/20',
       trend: '-12ms',
       change: 'positive'
     },
-    { 
-      label: 'Uptime', 
-      value: systemMetrics.uptime, 
-      icon: <FaServer />, 
+    {
+      label: 'Uptime',
+      value: systemMetrics.uptime,
+      icon: <FaServer />,
       color: 'text-cyan-400',
       bg: 'bg-cyan-500/10',
       border: 'border-cyan-500/20',
       trend: '99.9%',
       change: 'neutral'
     },
-    { 
-      label: 'Security Score', 
-      value: `${systemMetrics.securityScore}/100`, 
-      icon: <FaShield />, 
+    {
+      label: 'Security Score',
+      value: `${systemMetrics.securityScore}/100`,
+      icon: <FaShieldAlt />,
       color: 'text-green-400',
       bg: 'bg-green-500/10',
       border: 'border-green-500/20',
       trend: '+2',
       change: 'positive'
     },
-    { 
-      label: 'Revenue Today', 
-      value: `$${systemMetrics.revenueToday.toLocaleString()}`, 
-      icon: <FaArrowTrendUp />, 
+    {
+      label: 'Revenue Today',
+      value: `$${systemMetrics.revenueToday.toLocaleString()}`,
+      icon: <FaArrowUp />,
       color: 'text-teal-400',
       bg: 'bg-teal-500/10',
       border: 'border-teal-500/20',
@@ -403,8 +411,8 @@ export default function AdminDashboard() {
                       <span className="text-xs text-slate-500">{alert.time}</span>
                     </div>
                     <button className={`px-3 py-1 rounded text-xs font-bold ${
-                      alert.resolved 
-                        ? 'bg-emerald-500/20 text-emerald-400' 
+                      alert.resolved
+                        ? 'bg-emerald-500/20 text-emerald-400'
                         : 'bg-rose-500/20 text-rose-400 hover:bg-rose-500/30'
                     }`}>
                       {alert.resolved ? 'Resolved' : 'Acknowledge'}
@@ -461,7 +469,7 @@ export default function AdminDashboard() {
             <span>Last Backup: <span className="font-mono">Today, 02:00 AM</span></span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="font-mono">Session: {new Date().toLocaleTimeString()}</span>
+            <span className="font-mono">Session: {sessionTime || '--:--:--'}</span>
             <button className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg font-bold text-sm transition-colors">
               <FaBellIcon className="inline mr-2" /> Mute Alerts
             </button>
