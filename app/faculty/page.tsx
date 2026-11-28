@@ -5,7 +5,7 @@ const staff = [
   ['Primary Teachers', 'Subject integration, literacy support and homeroom guidance.', BookOpen],
   ['Creative Mentors', 'Arts, music and enrichment experiences that help children express themselves.', WandSparkles],
   ['Student Support', 'Pastoral care, family communication and learner guidance.', HeartHandshake],
-];
+] as const;
 
 export default function FacultyPage() {
   return (

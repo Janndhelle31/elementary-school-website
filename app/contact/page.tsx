@@ -28,17 +28,17 @@ export default function ContactPage() {
           <h1 className="mt-5 font-heading text-5xl font-black text-slate-900">Talk with the school and plan your next step.</h1>
           <p className="mt-6 text-lg leading-8 text-slate-600">Families can use this page to prepare inquiries, book school visits and understand when the campus team is available.</p>
           <div className="mt-8 space-y-4">
-            {[
+            {([
               [Phone, '(555) 123-4567', 'Main office'],
               [Mail, 'admissions@nexuselementary.edu', 'Admissions inbox'],
               [MapPin, '123 Learning Avenue, Brightfield City', 'Campus address'],
               [Clock3, 'Mon–Fri • 8:00 AM–4:30 PM', 'Office hours'],
-            ].map(([Icon, title, caption]) => (
-              <div key={title as string} className="play-card flex items-start gap-4 p-5">
+            ] as const).map(([Icon, title, caption]) => (
+              <div key={title} className="play-card flex items-start gap-4 p-5">
                 <div className="rounded-2xl bg-blue-100 p-3 text-[#2f6bff]"><Icon className="h-5 w-5" /></div>
                 <div>
-                  <p className="font-bold text-slate-900">{title as string}</p>
-                  <p className="text-sm text-slate-500">{caption as string}</p>
+                  <p className="font-bold text-slate-900">{title}</p>
+                  <p className="text-sm text-slate-500">{caption}</p>
                 </div>
               </div>
             ))}

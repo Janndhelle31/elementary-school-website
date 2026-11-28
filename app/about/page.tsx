@@ -5,7 +5,7 @@ const values = [
   ['Caring community', 'Children, teachers and parents work as one learning community.', HeartHandshake],
   ['Strong foundations', 'Literacy, numeracy and character development remain central.', Trophy],
   ['Healthy environment', 'Safe spaces, movement and joyful school routines matter every day.', Trees],
-];
+] as const;
 
 export default function AboutPage() {
   return (

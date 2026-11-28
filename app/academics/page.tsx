@@ -31,7 +31,7 @@ const programs = [
   ['Speech & Confidence', 'Class sharing, presentations and communication practice.', Speech],
   ['Arts & Design', 'Creative thinking through drawing, crafting and performance.', PencilRuler],
   ['Discovery Science', 'Simple experiments and curiosity-driven exploration.', Telescope],
-];
+] as const;
 
 export default function AcademicsPage() {
   const [selected, setSelected] = useState(gradeBands[0]);
