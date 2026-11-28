@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound(){return <div className="nx-wrap nx-page"><div className="nx-page-intro"><span className="nx-eyebrow">404 / PAGE NOT FOUND</span><h1>Let’s find your way back.</h1><p>This page is not available in the school website.</p></div><div className="nx-actions"><Link className="nx-button" href="/">Return home</Link><Link className="nx-button nx-outline" href="/resources">Explore resources</Link></div></div>}
